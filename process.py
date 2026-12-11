@@ -43,10 +43,11 @@ def wav2spec(config: dict, source: pathlib.Path, save_path: pathlib.Path) -> Tup
         elif sr < config['audio_sample_rate']:
             return False, f"Error: sample rate mismatching in \'{source}\' ({sr} != {config['audio_sample_rate']})."
         mel = dynamic_range_compression_torch(mel_spec_transform(audio))
-        f0, uv = get_pitch(pe_name, audio_np, length=len(mel[0].T), hparams=config, interp_uv=True)
+        audio_resampled = audio[0].numpy()
+        f0, uv = get_pitch(pe_name, audio_resampled, length=len(mel[0].T), hparams=config, interp_uv=True)
         if f0 is None:
             return False, f"Error: failed to get pitch from \'{source}\'."
-        np.savez(save_path, audio=audio[0].numpy(), mel=mel[0].T, f0=f0, uv=uv, pe=pe_id)
+        np.savez(save_path, audio=audio_resampled, mel=mel[0].T, f0=f0, uv=uv, pe=pe_id)
     except KeyboardInterrupt:
         raise
     except Exception as e:
